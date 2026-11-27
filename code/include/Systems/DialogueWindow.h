@@ -15,6 +15,10 @@ public:
 private:
     InputManager& _inputMng;
     bool& _dialogueStatus;
+    int _frameId;
+    int _maxFrameId;
+    sf::Sprite background;
+    sf::Sprite textWindow;
 };
 
 #endif // DIALOGUEWINDOW_H
