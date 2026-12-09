@@ -14,7 +14,6 @@
         "text": "iam ok"
     },
 
-    "flag": 0,
     "default": {
         "name": "king",
         "background": "talk_king.png",
@@ -25,40 +24,46 @@
 */
 
 
-DialogueWindow::DialogueWindow(std::string npcName, bool& dialogueStatus, ResourceManager& resMng, InputManager& inputMng) :
-    UIElement(resMng), _inputMng(inputMng), _dialogueStatus(dialogueStatus), _frameId(0)
+DialogueWindow::DialogueWindow(std::string npcName, ctxDialogue& ctx, ResourceManager& resMng, InputManager& inputMng) :
+    UIElement(resMng), _inputMng(inputMng), _ctx(ctx), _frameId(1)
 {
-    //загрузка json dialogue для npcName
-    //установка спрайта textWindow из глобальных ресурсов
-    //в _maxFrameId записываем номер последнего кадра
-    
-    //если flag установлен в 1, то надо распечатать только default, а _maxFrameId = 1
+    _description = _resMng.getLevelDialogue(npcName);
+    _textWindow.setTexture(_resMng.getGlobalTexture("text_box"));
+    _textWindow.setTextureRect(sf::IntRect(0, 0, 497, 96));
+    _textWindow.setPosition(72, 375);
+    _maxFrameId = _description.size() - 1; 
 }
 
 void DialogueWindow::startDialogue()
 {
     state = GameState::Dialogue;
-    _dialogueStatus = true;
+    _ctx.isDialogue = true;
 }
 
 void DialogueWindow::update()
 {
-    if(state == GameState::Dialogue) {
+    if(_ctx.isDialogue) {
         if (_inputMng.isKeyJustPressed(sf::Keyboard::Enter)) {
             _frameId++;
-        }
-        
-        if (_frameId > _maxFrameId) {
-            state = GameState::Playing;
-            _dialogueStatus = false;
+
+            if (_frameId > _maxFrameId) {
+                state = GameState::Playing;
+                _ctx.isDialogue = false;
+                _ctx.isDefaultDialogue = true;
+            }
         }
     }
 }
 
 void DialogueWindow::drawInterface(sf::RenderWindow& window)
 {
-    //отрисовка пнг с нпс на весь экран в соответсвии с _frameId
-    
-    // по _frameId в json загружаем спрайт background
-    // отрисовываем background, textWindow и в рамках 
+    if(_ctx.isDialogue) {
+        if(_ctx.isDefaultDialogue) 
+            _background.setTexture(_resMng.getLevelTexture(_description.at("default").at("background")));
+        else
+            _background.setTexture(_resMng.getLevelTexture(_description.at(std::to_string(_frameId)).at("background")));
+        window.draw(_background);
+        window.draw(_textWindow);
+        // отрисовываем  текст
+    }
 }

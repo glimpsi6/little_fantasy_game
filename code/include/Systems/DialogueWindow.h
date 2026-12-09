@@ -4,21 +4,27 @@
 #include "Core/InputManager.h"
 #include "Core/Game.h"
 
+struct ctxDialogue{
+    bool isDialogue;
+    bool isDefaultDialogue;
+};
+
 class DialogueWindow : public UIElement
 {
 public:
-    DialogueWindow(std::string npcName, bool& dialogueStatus, ResourceManager& resMng, InputManager& inputMng);
+    DialogueWindow(std::string npcName, ctxDialogue& ctx, ResourceManager& resMng, InputManager& inputMng);
     ~DialogueWindow() = default;
     void startDialogue();
     void update() override;
     void drawInterface(sf::RenderWindow& window) override;
 private:
     InputManager& _inputMng;
-    bool& _dialogueStatus;
+    ctxDialogue& _ctx;
     int _frameId;
     int _maxFrameId;
-    sf::Sprite background;
-    sf::Sprite textWindow;
+    sf::Sprite _background;
+    sf::Sprite _textWindow;
+    json _description;
 };
 
 #endif // DIALOGUEWINDOW_H

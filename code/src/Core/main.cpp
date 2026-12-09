@@ -38,9 +38,9 @@ int main() {
     map.addEntity(king);
     npcs.push_back(king);
 
-    auto npc = std::make_shared<Npc>("npc", 305, 250, resourceMng, 13, 14, inputMn, collis);
-    map.addEntity(npc);
-    npcs.push_back(npc);
+    // auto npc = std::make_shared<Npc>("npc", 305, 250, resourceMng, 13, 14, inputMn, collis);
+    // map.addEntity(npc);
+    // npcs.push_back(npc);
 
     Frame fr(resourceMng);
 

@@ -4,10 +4,14 @@
 #include <SFML/Audio.hpp>
 #include <map>
 #include <iostream>
+#include <fstream>
 #include <filesystem>
 #include <string>
 #include <vector>
 #include "Core/Game.h"
+#include "Core/json.hpp"
+
+using json = nlohmann::json;
 
 /*---------------------------------------------------------------------------------------*/
 
@@ -33,7 +37,7 @@ public:
     const sf::Font& getGlobalFont(const std::string& id) const;
     /*! \brief Функция получения конкретного глобального звука по идентификатору*/
     /*! \param id текстовый идентификатор*/
-    const sf::SoundBuffer& getGlobalSoundBuffer(const std::string& id) const;
+    const sf::SoundBuffer& getGlobalSound(const std::string& id) const;
 
     /*! \brief Функция получения конкретной текстуры уровня по идентификатору*/
     /*! \param id текстовый идентификатор*/
@@ -43,7 +47,9 @@ public:
     const std::string& getLevelMap(const std::string& id) const;
     /*! \brief Функция получения конкретного звука уровня по идентификатору*/
     /*! \param id текстовый идентификатор*/
-    const sf::SoundBuffer& getLevelSoundBuffer(const std::string& id) const;
+    const sf::SoundBuffer& getLevelSound(const std::string& id) const;
+
+    const json& getLevelDialogue(const std::string& id) const;
 
 private:
     /*! \brief Словарь для хранения глобальных текстур*/
@@ -60,9 +66,11 @@ private:
     /*! \brief Словарь для хранения звуков уровня*/
     std::map<std::string, sf::SoundBuffer> _levelSounds;
 
+    std::map<std::string, json> _levelDialogues;
+
     /*! \brief Функция загрузки шрифтов*/
     /*! \param path путь к дирректории, где находятся assets*/
-    /*! \param textures словарь в который запишется названия шрифтов и их значение типа sf::Font*/
+    /*! \param fonts словарь в который запишется названия шрифтов и их значение типа sf::Font*/
     void loadFonts(std::string path, std::map<std::string, sf::Font>& fonts);
     /*! \brief Функция загрузки текстур*/
     /*! \param path путь к дирректории, где находятся assets*/
@@ -70,12 +78,14 @@ private:
     void loadTextures(std::string path, std::map<std::string, sf::Texture>& textures);
     /*! \brief Функция загрузки карт tmx*/
     /*! \param path путь к дирректории, где находятся assets*/
-    /*! \param textures словарь в который запишется названия карт и пути к картам типа tmx для последующего парсига*/
+    /*! \param maps словарь в который запишется названия карт и пути к картам типа tmx для последующего парсига*/
     void loadMaps(std::string path, std::map<std::string, std::string>& maps);
     /*! \brief Функция загрузки звуков*/
     /*! \param path путь к дирректории, где находятся assets*/
-    /*! \param textures словарь в который запишется названия звуков и их значения типа sf::SoundBuffer*/
+    /*! \param sounds словарь в который запишется названия звуков и их значения типа sf::SoundBuffer*/
     void loadSounds(std::string path, std::map<std::string, sf::SoundBuffer>& sounds);
+
+    void loadDialogues(std::string path, std::map<std::string, json>& dialogues);
 };
 
 #endif // RESOURCEMANAGER_H

@@ -3,7 +3,7 @@
         "height": 4300,
         "width": 2
     },
-    "activeFile": "/Users/ekat/Documents/projects/little fantasy game/build/assets/levels/0/maps/trone_map.tmx",
+    "activeFile": "trone_map.tmx",
     "expandedProjectPaths": [
         "."
     ],
@@ -27,8 +27,8 @@
             "scale": 1.9565,
             "selectedLayer": 2,
             "viewCenter": {
-                "x": 343.21492461027344,
-                "y": 234.60260669562993
+                "x": 347.30385893176594,
+                "y": 238.18042422693588
             }
         },
         "trone_tiles.tsx": {
@@ -44,12 +44,12 @@
     "map.tileWidth": 16,
     "map.width": 40,
     "openFiles": [
-        "/Users/ekat/Documents/projects/little fantasy game/build/assets/levels/0/maps/trone_map.tmx"
+        "trone_map.tmx"
     ],
     "project": "interface.tiled-project",
     "recentFiles": [
-        "/Users/ekat/Documents/projects/little fantasy game/build/assets/levels/0/maps/trone_map.tmx",
         "trone_map.tmx",
+        "/Users/ekat/Documents/projects/little fantasy game/build/assets/levels/0/maps/trone_map.tmx",
         "trone_tiles.tsx",
         "interface.tsx"
     ],

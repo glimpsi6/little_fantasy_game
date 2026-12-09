@@ -18,16 +18,16 @@ public:
     void update(float time) override;
     void reset() override;
     void setMoving(float x, float y, float time, float& currentFrame);
-    void drawDialogue(sf::RenderWindow& window) { _dialogue.drawInterface(window); }
-    void updateDialogue() { _dialogue.update(); }
-    bool getDialogueStatus() { return _isDialogue; }
+    void drawDialogue(sf::RenderWindow& window) { _dialogueWindow.drawInterface(window); }
+    void updateDialogue() { _dialogueWindow.update(); }
+    bool getDialogueStatus() { return _ctxDialogue.isDialogue; }
 
 private:
     void setupSprite() override;
     bool _isMoving;
     std::string _npcName;
-    DialogueWindow _dialogue;
-    bool _isDialogue;
+    DialogueWindow _dialogueWindow;
+    ctxDialogue _ctxDialogue;
 };
 
 /*---------------------------------------------------------------------------------------*/

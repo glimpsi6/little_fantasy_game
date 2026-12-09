@@ -33,7 +33,9 @@ void ResourceManager::loadResource(enum IdnLocation idnLoc)
     loadMaps(path, _levelMaps);
     path = "assets/levels/" + std::to_string(static_cast<int>(idnLoc)) + "/sounds/";
     loadSounds(path, _levelSounds);
-    
+    path = "assets/levels/" + std::to_string(static_cast<int>(idnLoc)) + "/dialogues";
+    loadDialogues(path, _levelDialogues);
+
     /*нужно загрузить:
     отдельно 1 раз за игру hero.png
     0)  assets/trone_tiles.png это в текстуры 
@@ -66,7 +68,7 @@ const sf::Texture& ResourceManager::getGlobalTexture(const std::string& id) cons
 {
     auto it = _globalTextures.find(id);
     if (it == _globalTextures.end()) {
-        throw std::runtime_error("Texture not found: " + id);
+        throw std::runtime_error("Global texture not found: " + id);
     }
     return it->second;
 }
@@ -77,18 +79,18 @@ const sf::Font& ResourceManager::getGlobalFont(const std::string& id) const
 {
     auto it = _globalFonts.find(id);
     if (it == _globalFonts.end()) {
-        throw std::runtime_error("Texture not found: " + id);
+        throw std::runtime_error("Global font not found: " + id);
     }
     return it->second;
 }
 
 /*---------------------------------------------------------------------------------------*/
 
-const sf::SoundBuffer& ResourceManager::getGlobalSoundBuffer(const std::string& id) const
+const sf::SoundBuffer& ResourceManager::getGlobalSound(const std::string& id) const
 {
     auto it = _globalSounds.find(id);
     if (it == _globalSounds.end()) {
-        throw std::runtime_error("Texture not found: " + id);
+        throw std::runtime_error("Global sound not found: " + id);
     }
     return it->second;
 }
@@ -99,7 +101,8 @@ const sf::Texture& ResourceManager::getLevelTexture(const std::string& id) const
 {
     auto it = _levelTextures.find(id);
     if (it == _levelTextures.end()) {
-        throw std::runtime_error("Texture not found: " + id);
+        std::cout.flush();
+        throw std::runtime_error("Level texture not found: " + id);
     }
     return it->second;
 }
@@ -110,18 +113,29 @@ const std::string& ResourceManager::getLevelMap(const std::string& id) const
 {
     auto it = _levelMaps.find(id);
     if (it == _levelMaps.end()) {
-        throw std::runtime_error("Texture not found: " + id);
+        throw std::runtime_error("Level map not found: " + id);
     }
     return it->second;
 }
 
 /*---------------------------------------------------------------------------------------*/
 
-const sf::SoundBuffer& ResourceManager::getLevelSoundBuffer(const std::string& id) const
+const sf::SoundBuffer& ResourceManager::getLevelSound(const std::string& id) const
 {
     auto it = _levelSounds.find(id);
     if (it == _levelSounds.end()) {
-        throw std::runtime_error("Texture not found: " + id);
+        throw std::runtime_error("Level sound not found: " + id);
+    }
+    return it->second;
+}
+
+/*---------------------------------------------------------------------------------------*/
+
+const json& ResourceManager::getLevelDialogue(const std::string& id) const
+{
+    auto it = _levelDialogues.find(id);
+    if (it == _levelDialogues.end()) {
+        throw std::runtime_error("Level dialogue not found: " + id);
     }
     return it->second;
 }
@@ -133,10 +147,11 @@ void ResourceManager::loadTextures(std::string path, std::map<std::string, sf::T
     for (const auto& entry : std::filesystem::directory_iterator(path)) {
         if (entry.is_regular_file()) {
             std::string filename = entry.path().filename().string();
+            if (filename.empty() || filename[0] == '.') continue;
             size_t dotPos = filename.find_last_of('.');
             std::string name = filename.substr(0, dotPos);
 
-            textures[name] = sf::Texture();
+            textures[name] = sf::Texture(); //todo сюда заглушку яркую
             if(!textures[name].loadFromFile(path + filename)) continue;
         }
     }
@@ -149,6 +164,7 @@ void ResourceManager::loadMaps(std::string path, std::map<std::string, std::stri
     for (const auto& entry : std::filesystem::directory_iterator(path)) {
         if (entry.is_regular_file()) {
             std::string filename = entry.path().filename().string();
+            if (filename.empty() || filename[0] == '.') continue;
             size_t dotPos = filename.find_last_of('.');
             std::string name = filename.substr(0, dotPos);
 
@@ -164,6 +180,7 @@ void ResourceManager::loadFonts(std::string path, std::map<std::string, sf::Font
     for (const auto& entry : std::filesystem::directory_iterator(path)) {
         if (entry.is_regular_file()) {
             std::string filename = entry.path().filename().string();
+            if (filename.empty() || filename[0] == '.') continue;
             size_t dotPos = filename.find_last_of('.');
             std::string name = filename.substr(0, dotPos);
 
@@ -180,6 +197,7 @@ void ResourceManager::loadSounds(std::string path, std::map<std::string, sf::Sou
     for (const auto& entry : std::filesystem::directory_iterator(path)) {
         if (entry.is_regular_file()) {
             std::string filename = entry.path().filename().string();
+            if (filename.empty() || filename[0] == '.') continue;
             size_t dotPos = filename.find_last_of('.');
             std::string name = filename.substr(0, dotPos);
 
@@ -190,3 +208,20 @@ void ResourceManager::loadSounds(std::string path, std::map<std::string, sf::Sou
 }
 
 /*---------------------------------------------------------------------------------------*/
+
+void ResourceManager::loadDialogues(std::string path, std::map<std::string, json>& dialogues)
+{
+    for (const auto& entry : std::filesystem::directory_iterator(path)) {
+        if (entry.is_regular_file()) {
+            if (entry.path().extension() != ".json") continue;
+            std::string filename = entry.path().filename().string();
+            if (filename.empty() || filename[0] == '.') continue;
+            size_t dotPos = filename.find_last_of('.');
+            std::string name = filename.substr(0, dotPos);
+
+            std::ifstream f(entry.path());
+            if(!f.is_open()) continue;
+            dialogues[name] = json::parse(f);
+        }
+    }
+}
